@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useMemo, useState } from "react";
 import { MotionDiv, MotionH1, MotionP, MotionSection } from "@/components/Motion";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -40,6 +41,220 @@ function SectionReveal({
     >
       {children}
     </MotionSection>
+  );
+}
+
+type Product = {
+  name: string;
+  type: string;
+  price: string;
+  image: string;
+};
+
+type PaymentMethod = "alipay" | "wechat";
+
+const paymentMethods: Record<
+  PaymentMethod,
+  { label: string; brand: string; color: string; description: string }
+> = {
+  alipay: {
+    label: "支付宝",
+    brand: "Alipay",
+    color: "#1677ff",
+    description: "使用支付宝扫码完成付款"
+  },
+  wechat: {
+    label: "微信支付",
+    brand: "WeChat Pay",
+    color: "#16a34a",
+    description: "使用微信扫一扫完成付款"
+  }
+};
+
+function PaymentQRCode({
+  product,
+  method
+}: {
+  product: Product;
+  method: PaymentMethod;
+}) {
+  const cells = useMemo(() => {
+    const seedText = `${method}:${product.name}:${product.price}:lumiere`;
+    let seed = 0;
+
+    for (let i = 0; i < seedText.length; i += 1) {
+      seed = (seed * 31 + seedText.charCodeAt(i)) >>> 0;
+    }
+
+    const size = 25;
+    const finder = (x: number, y: number) => {
+      const inTopLeft = x < 7 && y < 7;
+      const inTopRight = x >= size - 7 && y < 7;
+      const inBottomLeft = x < 7 && y >= size - 7;
+      const localX = inTopRight ? x - (size - 7) : x;
+      const localY = inBottomLeft ? y - (size - 7) : y;
+      const inFinder = inTopLeft || inTopRight || inBottomLeft;
+
+      if (!inFinder) return null;
+      const border = localX === 0 || localX === 6 || localY === 0 || localY === 6;
+      const center = localX >= 2 && localX <= 4 && localY >= 2 && localY <= 4;
+      return border || center;
+    };
+
+    return Array.from({ length: size * size }, (_, index) => {
+      const x = index % size;
+      const y = Math.floor(index / size);
+      const finderValue = finder(x, y);
+
+      if (finderValue !== null) return finderValue;
+      const value = Math.sin((x + 1) * 12.9898 + (y + 1) * 78.233 + seed) * 43758.5453;
+      return value - Math.floor(value) > 0.58 || ((x * y + seed) % 11 === 0);
+    });
+  }, [method, product.name, product.price]);
+
+  return (
+    <div className="mx-auto grid w-full max-w-[280px] gap-4">
+      <div className="grid aspect-square grid-cols-[repeat(25,minmax(0,1fr))] gap-[2px] bg-white p-5 shadow-[0_18px_46px_rgba(29,29,27,0.12)]">
+        {cells.map((active, index) => (
+          <span
+            key={`${method}-${product.name}-${index}`}
+            className={active ? "bg-[#1D1D1B]" : "bg-transparent"}
+          />
+        ))}
+      </div>
+      <p className="text-center text-xs leading-6 text-[#6F6A63]">
+        演示付款码 · {paymentMethods[method].label} · {product.name}
+      </p>
+    </div>
+  );
+}
+
+function PaymentModal({
+  product,
+  method,
+  onSelectMethod,
+  onClose
+}: {
+  product: Product | null;
+  method: PaymentMethod | null;
+  onSelectMethod: (method: PaymentMethod) => void;
+  onClose: () => void;
+}) {
+  if (!product) return null;
+
+  return (
+    <div
+      aria-modal="true"
+      role="dialog"
+      className="fixed inset-0 z-[80] grid place-items-center bg-[#1D1D1B]/45 px-5 py-8 backdrop-blur-sm"
+    >
+      <MotionDiv
+        initial={{ opacity: 0, y: 22, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.36, ease }}
+        className="max-h-[calc(100svh-4rem)] w-full max-w-[920px] overflow-y-auto border border-[#DDD5CB] bg-[#FFFDF8] shadow-[0_28px_90px_rgba(29,29,27,0.24)]"
+      >
+        <div className="flex items-center justify-between border-b border-[#DDD5CB] px-6 py-5 md:px-8">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#B9975B]">
+              Secure Checkout
+            </p>
+            <h2 className="mt-2 font-serif text-3xl font-medium text-[#1D1D1B] md:text-4xl">
+              确认并支付
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="关闭支付窗口"
+            className="grid h-10 w-10 place-items-center border border-[#DDD5CB] text-xl leading-none text-[#6F6A63] transition-colors hover:border-[#1D1D1B] hover:text-[#1D1D1B]"
+          >
+            ×
+          </button>
+        </div>
+
+        <div className="grid gap-8 p-6 md:grid-cols-[0.92fr_1.08fr] md:p-8">
+          <div className="border border-[#DDD5CB] bg-[#F6F1EA] p-5">
+            <div className="aspect-[4/5] bg-[#FFFDF8]">
+              <Image
+                src={product.image}
+                alt={`${product.name} perfume`}
+                width={1086}
+                height={1448}
+                className="h-full w-full object-cover object-center"
+              />
+            </div>
+            <div className="mt-6 flex items-start justify-between gap-5">
+              <div>
+                <h3 className="font-serif text-3xl font-medium">{product.name}</h3>
+                <p className="mt-2 text-sm text-[#6F6A63]">{product.type}</p>
+              </div>
+              <p className="text-base font-semibold text-[#B9975B]">{product.price}</p>
+            </div>
+          </div>
+
+          <div>
+            <div className="grid gap-3">
+              <p className="text-sm font-semibold text-[#1D1D1B]">选择支付方式</p>
+              {(Object.keys(paymentMethods) as PaymentMethod[]).map((key) => {
+                const item = paymentMethods[key];
+                const active = method === key;
+
+                return (
+                  <button
+                    type="button"
+                    key={key}
+                    onClick={() => onSelectMethod(key)}
+                    className={`flex items-center justify-between border p-5 text-left transition-all ${
+                      active
+                        ? "border-[#1D1D1B] bg-[#F6F1EA] shadow-[0_12px_32px_rgba(29,29,27,0.08)]"
+                        : "border-[#DDD5CB] bg-[#FFFDF8] hover:border-[#B9975B]"
+                    }`}
+                  >
+                    <span className="flex items-center gap-4">
+                      <span
+                        className="grid h-11 w-11 place-items-center rounded-[8px] text-sm font-bold text-white"
+                        style={{ backgroundColor: item.color }}
+                      >
+                        {item.label.slice(0, 1)}
+                      </span>
+                      <span>
+                        <span className="block text-base font-semibold text-[#1D1D1B]">
+                          {item.label}
+                        </span>
+                        <span className="mt-1 block text-sm text-[#6F6A63]">
+                          {item.description}
+                        </span>
+                      </span>
+                    </span>
+                    <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B9975B]">
+                      {item.brand}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-7 border border-[#DDD5CB] bg-[#F6F1EA] p-6">
+              {method ? (
+                <PaymentQRCode product={product} method={method} />
+              ) : (
+                <div className="grid min-h-[300px] place-items-center text-center">
+                  <div>
+                    <p className="font-serif text-3xl font-medium text-[#1D1D1B]">
+                      请选择支付方式
+                    </p>
+                    <p className="mt-3 text-sm leading-7 text-[#6F6A63]">
+                      点击支付宝或微信支付后，将生成对应的二维码。
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </MotionDiv>
+    </div>
   );
 }
 
@@ -198,11 +413,23 @@ export function FragranceNotes() {
 }
 
 export function Collection() {
-  const products = [
-    ["LUMIÈRE", "White Floral Woods", "$128", "/images/perfume-angle-1.png"],
-    ["ÉCLAT", "Citrus Neroli", "$118", "/images/perfume-angle-2.png"],
-    ["OMBRE", "Amber Musk", "$132", "/images/perfume-angle-3.png"]
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethod | null>(null);
+  const products: Product[] = [
+    { name: "LUMIÈRE", type: "White Floral Woods", price: "$128", image: "/images/perfume-angle-1.png" },
+    { name: "ÉCLAT", type: "Citrus Neroli", price: "$118", image: "/images/perfume-angle-2.png" },
+    { name: "OMBRE", type: "Amber Musk", price: "$132", image: "/images/perfume-angle-3.png" }
   ];
+
+  const openPayment = (product: Product) => {
+    setSelectedProduct(product);
+    setSelectedPaymentMethod(null);
+  };
+
+  const closePayment = () => {
+    setSelectedProduct(null);
+    setSelectedPaymentMethod(null);
+  };
 
   return (
     <SectionReveal id="collection" className="py-24 md:py-32">
@@ -220,17 +447,17 @@ export function Collection() {
           </p>
         </div>
         <div className="grid gap-5 md:grid-cols-3">
-          {products.map(([name, type, price, image]) => (
+          {products.map((product) => (
             <MotionDiv
-              key={name}
+              key={product.name}
               whileHover={{ y: -4 }}
               transition={{ duration: 0.35, ease }}
               className="border border-[#DDD5CB] bg-[#FFFDF8] p-8 shadow-[0_18px_42px_rgba(68,50,29,0.04)] transition-shadow duration-300 hover:shadow-[0_22px_58px_rgba(68,50,29,0.1)]"
             >
               <div className="aspect-[4/5] bg-[#F6F1EA]">
                 <Image
-                  src={image}
-                  alt={`${name} perfume`}
+                  src={product.image}
+                  alt={`${product.name} perfume`}
                   width={1086}
                   height={1448}
                   className="h-full w-full object-cover object-center opacity-95"
@@ -238,21 +465,28 @@ export function Collection() {
               </div>
               <div className="mt-7 flex items-start justify-between gap-5">
                 <div>
-                  <h3 className="font-serif text-3xl font-medium">{name}</h3>
-                  <p className="mt-2 text-sm text-[#6F6A63]">{type}</p>
+                  <h3 className="font-serif text-3xl font-medium">{product.name}</h3>
+                  <p className="mt-2 text-sm text-[#6F6A63]">{product.type}</p>
                 </div>
-                <p className="text-sm font-medium text-[#B9975B]">{price}</p>
+                <p className="text-sm font-medium text-[#B9975B]">{product.price}</p>
               </div>
-              <a
-                href="#contact"
+              <button
+                type="button"
+                onClick={() => openPayment(product)}
                 className="mt-8 inline-block border-b border-[#1D1D1B] pb-2 text-[11px] font-semibold uppercase tracking-[0.24em] transition-colors duration-300 hover:border-[#B9975B] hover:text-[#B9975B]"
               >
-                View
-              </a>
+                Buy Now
+              </button>
             </MotionDiv>
           ))}
         </div>
       </div>
+      <PaymentModal
+        product={selectedProduct}
+        method={selectedPaymentMethod}
+        onSelectMethod={setSelectedPaymentMethod}
+        onClose={closePayment}
+      />
     </SectionReveal>
   );
 }
