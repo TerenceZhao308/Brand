@@ -569,6 +569,83 @@ export function Reviews() {
   );
 }
 
+export function StoreLocation() {
+  const [isMapLoaded, setIsMapLoaded] = useState(false);
+  const mapSrc =
+    "https://www.google.com/maps?q=31.222358,121.446068%20Apple%20Jing%27an%2C%201699%20Nanjing%20West%20Road%2C%20Shanghai&z=17&output=embed";
+  const mapLink =
+    "https://www.google.com/maps/search/?api=1&query=Apple%20Jing%27an%2C%201699%20Nanjing%20West%20Road%2C%20Shanghai";
+
+  return (
+    <SectionReveal id="location" className="border-t border-[#DDD5CB] py-20 md:py-24">
+      <div className="container-shell">
+        <div className="mb-10 flex flex-col justify-between gap-7 md:flex-row md:items-end">
+          <div>
+            <SectionLabel>Visit Us</SectionLabel>
+            <h2 className="font-serif text-5xl font-medium leading-tight md:text-7xl">
+              Shanghai · Nanjing West Road
+            </h2>
+          </div>
+          <p className="max-w-[430px] leading-8 text-[#6F6A63]">
+            Apple Jing&apos;an, 1699 Nanjing West Road, Shanghai.
+          </p>
+        </div>
+        <div className="relative overflow-hidden border border-[#DDD5CB] bg-[#FFFDF8] shadow-[0_18px_48px_rgba(68,50,29,0.05)]">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[#E8E0D6] bg-[linear-gradient(90deg,rgba(255,253,248,0.56)_1px,transparent_1px),linear-gradient(0deg,rgba(255,253,248,0.58)_1px,transparent_1px),linear-gradient(28deg,transparent_46%,rgba(185,151,91,0.36)_47%,rgba(185,151,91,0.36)_49%,transparent_50%),linear-gradient(128deg,transparent_42%,rgba(111,106,99,0.18)_43%,rgba(111,106,99,0.18)_45%,transparent_46%)] bg-[length:72px_72px,72px_72px,100%_100%,100%_100%]"
+          >
+            <div className="absolute left-[53%] top-[48%] h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#B9975B]/35 bg-[#B9975B]/15" />
+            <div className="absolute left-[53%] top-[48%] -translate-x-1/2 -translate-y-full">
+              <div className="relative h-12 w-12 rotate-[-45deg] rounded-full rounded-bl-none border border-[#1D1D1B] bg-[#FFFDF8] shadow-[0_10px_24px_rgba(68,50,29,0.18)]">
+                <div className="absolute left-1/2 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#B9975B]" />
+              </div>
+            </div>
+            <div className="absolute bottom-6 left-6 max-w-[300px] bg-[#FFFDF8]/92 px-5 py-4 shadow-[0_12px_28px_rgba(68,50,29,0.08)]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#B9975B]">
+                Google Maps Location
+              </p>
+              <p className="mt-2 font-serif text-2xl font-medium text-[#1D1D1B]">
+                Apple Jing&apos;an
+              </p>
+              <p className="mt-1 text-sm leading-6 text-[#6F6A63]">
+                1699 Nanjing West Road
+              </p>
+            </div>
+          </div>
+          <iframe
+            title="Google map showing Apple Store on Nanjing West Road in Shanghai"
+            src={mapSrc}
+            className={`relative h-[360px] w-full border-0 transition-opacity duration-500 md:h-[460px] ${
+              isMapLoaded ? "opacity-100" : "opacity-0"
+            }`}
+            loading="lazy"
+            onLoad={(event) => {
+              try {
+                if (event.currentTarget.contentWindow?.location.href !== "about:blank") {
+                  setIsMapLoaded(true);
+                }
+              } catch {
+                setIsMapLoaded(true);
+              }
+            }}
+            allowFullScreen
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        </div>
+        <a
+          href={mapLink}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-6 inline-block border-b border-[#1D1D1B] pb-2 text-[11px] font-semibold uppercase tracking-[0.24em] transition-colors duration-300 hover:border-[#B9975B] hover:text-[#B9975B]"
+        >
+          Open in Google Maps
+        </a>
+      </div>
+    </SectionReveal>
+  );
+}
+
 export function Footer() {
   return (
     <footer id="contact" className="bg-[#1D1D1B] py-16 text-[#F6F1EA] md:py-20">

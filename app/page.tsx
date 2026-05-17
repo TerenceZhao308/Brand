@@ -7,7 +7,8 @@ import {
   Hero,
   Lifestyle,
   ProductStory,
-  Reviews
+  Reviews,
+  StoreLocation
 } from "@/components/LandingSections";
 
 export default function Home() {
@@ -22,6 +23,7 @@ export default function Home() {
       <Lifestyle />
       <Reviews />
       <Footer />
+      <StoreLocation />
     </main>
   );
 }
