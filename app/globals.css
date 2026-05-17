@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f6f1ea;
+  --foreground: #1d1d1b;
+  --muted: #6f6a63;
+  --gold: #b9975b;
+  --card: #fffdf8;
+  --line: #ddd5cb;
+  --font-serif: "Cormorant Garamond", "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: Inter, "Helvetica Neue", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  text-rendering: geometricPrecision;
+}
+
+::selection {
+  background: rgba(185, 151, 91, 0.26);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.font-serif {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+.container-shell {
+  width: min(100% - 40px, 1180px);
+  margin-inline: auto;
+}
+
+.hairline {
+  border-color: var(--line);
+}
+
+.gold-line {
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
