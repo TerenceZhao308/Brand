@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://lumiere-fragrance-home.netlify.app"),
   title: "LUMIÈRE — A Fragrance Made of Light",
   description:
     "A luxury fragrance brand crafted with white florals, warm woods, and soft amber.",
